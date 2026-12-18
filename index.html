@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATom Captions — free animated caption maker</title>
+<meta name="description" content="Paste your script, auto-time it, pick a Reels-style preset and burn captions into your video. Free, nothing uploads.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230a0b0e'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='12' fill='%23e6b450' text-anchor='middle'%3ECa%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0b0e;--panel:rgba(255,255,255,.03);--panel2:rgba(255,255,255,.06);--line:rgba(255,255,255,.09);--line2:rgba(230,180,80,.35);--tx:#ece9e2;--mut:#9b968b;--dim:#6d6960;--ac:#e6b450;--acs:rgba(230,180,80,.12)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:'Space Grotesk',sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;line-height:1.5}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.tile{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--acs);border:1px solid rgba(230,180,80,.25);color:var(--ac);font-family:'JetBrains Mono',monospace;font-size:13px}
+.brand{display:flex;gap:10px;align-items:center;font-weight:600}
+.brand small{display:block;color:var(--dim);font-size:10.5px;font-weight:400}
+a{color:inherit;text-decoration:none}
+.hero{padding:40px 0 18px}
+.kick{color:var(--ac);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.6px;text-transform:uppercase}
+h1{font-size:clamp(26px,5vw,40px);letter-spacing:-.02em;margin:10px 0 8px;line-height:1.08}
+.lead{color:var(--mut);max-width:620px;font-size:15px}
+.cols{display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+label{display:block;font-size:11.5px;color:var(--dim);margin:10px 0 6px;letter-spacing:.3px}
+textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:10px 12px;font:inherit;font-size:13px;outline:none;min-height:120px;resize:vertical}
+select,input[type=range]{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:var(--tx);padding:9px 12px;font:inherit;font-size:13px;outline:none;accent-color:#e6b450}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--ac);color:#161206;border:none;border-radius:11px;padding:11px 16px;font:inherit;font-weight:600;font-size:13px;cursor:pointer;width:100%;justify-content:center;margin-top:10px}
+.btn.ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.stage{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;position:relative}
+.stage canvas{display:block;width:100%}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{padding:9px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:11.5px;color:var(--mut);cursor:pointer;text-align:center}
+.chip.on{border-color:var(--ac);color:var(--ac);font-weight:600}
+.meta{color:var(--dim);font-size:11.5px;margin-top:8px}
+footer{border-top:1px solid var(--line);margin-top:44px;padding:20px 0;color:var(--dim);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer a:hover{color:var(--ac)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--ac);color:#161206;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="brand" href="/"><span class="tile">Ca</span><span>ATom Captions<small>powered by profitai.in</small></span></a>
+  <span style="color:var(--dim);font-size:11px;font-family:'JetBrains Mono',monospace">free · no signup</span>
+</nav>
+<div class="hero">
+  <span class="kick">burned-in captions</span>
+  <h1>Script in. Captions burned in.</h1>
+  <p class="lead">Paste your script, let it auto-time across the video, pick a preset, export a captioned WebM. Your video never leaves the browser.</p>
+</div>
+<div class="cols">
+  <div>
+    <div class="stage"><canvas id="cv" width="405" height="720"></canvas></div>
+    <div class="panel" style="margin-top:12px">
+      <div style="display:flex;gap:10px;align-items:center">
+        <button class="btn" id="play" style="width:auto;margin-top:0">▶ Preview</button>
+        <span class="meta" id="tstat" style="margin:0">0.0s</span>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:8px">
+        <input type="range" id="seek" min="0" max="1000" value="0" style="flex:1;padding:0">
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="drop" id="drop" style="border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--dim);font-size:12.5px;cursor:pointer">Click to upload a video<br><span style="font-size:11px;color:var(--dim)">a sample gradient clip is seeded</span></div>
+    <input type="file" id="file" accept="video/*" hidden>
+    <label>Script (one line = one caption)</label>
+    <textarea id="script">This is what your captions look like</”>
+Bold words get highlighted as they are spoken</”>
+Pick a preset, then burn it in</textarea>
+    <label>Style preset</label>
+    <div class="chips">
+      <div class="chip on" data-s="0">Classic white</div>
+      <div class="chip" data-s="1">Karaoke pop</div>
+      <div class="chip" data-s="2">Amber box</div>
+      <div class="chip" data-s="3">Big &amp; bold</div>
+    </div>
+    <label>Position</label>
+    <div class="chips">
+      <div class="chip on" data-p=".78">Bottom</div>
+      <div class="chip" data-p=".45">Middle</div>
+    </div>
+    <label>Size <span id="sz" class="mono">54</span></label>
+    <input type="range" id="size" min="36" max="96" value="54">
+    <button class="btn ghost" id="retiming" disabled>Auto-time to video length</button>
+    <button class="btn" id="export" disabled>Burn captions · export WebM</button>
+    <p class="meta" id="meta">Export plays the clip once at real speed while recording. Keep this tab in front.</p>
+  </div>
+</div>
+<footer>
+  <span>© 2026 <a href="https://profitai.in" target="_blank" rel="noopener">profitai.in</a></span>
+  <span>WebM works everywhere Shorts and Reels accept it</span>
+</footer>
+</div>
+<div class="toast" id="toast">Saved</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var cv=$('cv'),ctx=cv.getContext('2d'),video=null,caps=[],style=0,pos=.78,exporting=false;
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},1600)}
+function seed(){
+  var v=document.createElement('canvas');v.width=810;v.height=1440;var x=v.getContext('2d');
+  var g=x.createLinearGradient(0,0,0,1440);g.addColorStop(0,'#1c2026');g.addColorStop(1,'#0d0f12');x.fillStyle=g;x.fillRect(0,0,810,1440);
+  x.strokeStyle='rgba(230,180,80,.45)';x.lineWidth=8;x.beginPath();x.ellipse(405,640,220,90,-.3,0,7);x.stroke();
+  x.fillStyle='#e6b450';x.beginPath();x.arc(405,640,26,0,7);x.fill();
+  video={canvas:v,duration:6,isSeed:true,currentTime:0,currentTimeSetter:function(t){v.currentTime=0}};
+  video.currentTime=0;
+  Object.defineProperty(video,'currentTime',{get:function(){return video._t||0},set:function(t){video._t=t}});
+  video.play=function(cb){var t0=Date.now(),me=this;var iv=setInterval(function(){me._t=(Date.now()-t0)/1000;if(me._t>=6){me._t=6;clearInterval(iv)}},50);this._iv=iv;return Promise.resolve()};
+  video.pause=function(){clearInterval(this._iv)};
+  retiming();render();
+  $('meta').textContent='Seeded 6-second sample clip. Upload your video for real work.';
+}
+function parseScript(txt,dur){
+  var lines=txt.split(/\n+/).map(function(s){return s.trim()}).filter(Boolean);
+  var words=lines.map(function(l){return l.split(/\s+/)});
+  var total=words.reduce(function(a,w){return a+w.length},0)||1;
+  var t=0;caps=[];
+  lines.forEach(function(l,i){var d=dur*words[i].length/total;caps.push({t0:t,t1:t+d,words:words[i]});t+=d});
+}
+function retiming(){if(!video)return;parseScript($('script').value,video.duration||6);draw()}
+$('drop').addEventListener('click',function(){$('file').click()});
+$('file').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;
+  video=document.createElement('video');video.src=URL.createObjectURL(f);video.playsInline=true;
+  video.addEventListener('loadedmetadata',function(){parseScript($('script').value,video.duration);render();$('retiming').disabled=false;$('export').disabled=false;$('meta').textContent='Loaded '+video.duration.toFixed(1)+'s. Auto-timed, or drag lines in the script below.'});
+});
+$('script').addEventListener('input',retiming);
+document.querySelectorAll('[data-s]').forEach(function(c){c.addEventListener('click',function(){document.querySelectorAll('[data-s]').forEach(function(x){x.classList.remove('on')});c.classList.add('on');style=+c.dataset.s;render()})});
+document.querySelectorAll('[data-p]').forEach(function(c){c.addEventListener('click',function(){document.querySelectorAll('[data-p]').forEach(function(x){x.classList.remove('on')});c.classList.add('on');pos=+c.dataset.p;render()})});
+$('size').addEventListener('input',function(){$('sz').textContent=this.value;render()});
+$('seek').addEventListener('input',function(){if(!video)return;video.currentTime=video.duration*this.value/1000;render()});
+function activeCap(t){for(var i=0;i<caps.length;i++)if(t>=caps[i].t0&&t<caps[i].t1)return i;return -1}
+function draw(){
+  var W=cv.width,H=cv.height;
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  if(video){
+    if(video.isSeed){ctx.drawImage(video.canvas,0,0,W,H)}
+    else{var s=Math.max(W/video.videoWidth,H/video.videoHeight),dw=video.videoWidth*s,dh=video.videoHeight*s;try{ctx.drawImage(video,(W-dw)/2,(H-dh)/2,dw,dh)}catch(e){}}
+  }
+  var t=video?video.currentTime:0;
+  var i=activeCap(t),cap=i>-1?caps[i]:null;
+  if(cap){
+    var words=cap.words,base=+$('size').value*(W/405);
+    var totalW=0,ws=[];ctx.textAlign='left';
+    var prog=cap.t1>cap.t0?(t-cap.t0)/(cap.t1-cap.t0):0;
+    var spoken=Math.floor(prog*words.length);
+    words.forEach(function(w){var m=ctx.measureText(w+' ');ws.push(m.width);totalW+=m.width});
+    var x=(W-totalW)/2,y=H*pos;
+    if(style===2){var pad=18*(W/405);ctx.fillStyle='#e6b450';round(ctx,x-pad,y-base,pad*2+totalW,base+pad*1.2,12*(W/405));ctx.fill()}
+    if(style===3){var pad2=26*(W/405);ctx.fillStyle='rgba(0,0,0,.75)';round(ctx,x-pad2,y-base,pad2*2+totalW,base+pad2*1.4,16*(W/405));ctx.fill()}
+    words.forEach(function(w,wi){
+      var hot=style===1&&wi<=spoken;
+      ctx.font='700 '+Math.round(base)+'px "Space Grotesk"';
+      if(style===0){ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=base/8;ctx.strokeText(w,x,y);ctx.fillStyle='#fff'}
+      if(style===1){ctx.fillStyle=hot?'#e6b450':'rgba(255,255,255,.55)';if(hot){ctx.strokeStyle='rgba(0,0,0,.85)';ctx.lineWidth=base/8;ctx.strokeText(w,x,y)}}
+      if(style===2){ctx.fillStyle='#161206'}
+      if(style===3){ctx.fillStyle='#fff';ctx.strokeStyle='rgba(230,180,80,.9)';ctx.lineWidth=base/14;ctx.strokeText(w,x,y)}
+      ctx.fillText(w,x,y);x+=ws[wi];
+    });
+  }
+}
+function round(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function render(){
+  draw();
+  if(video){$('tstat').textContent=(video.currentTime||0).toFixed(1)+'s / '+(video.duration||6).toFixed(1)+'s';$('seek').value=Math.round((video.currentTime||0)/(video.duration||6)*1000)}
+}
+var raf=0;
+function loop(){render();raf=requestAnimationFrame(loop)}
+$('play').addEventListener('click',function(){
+  if(!video)return;
+  if(raf)cancelAnimationFrame(raf);
+  video.currentTime=0;
+  Promise.resolve(video.play()).then(function(){loop()});
+  var t0=Date.now();var iv=setInterval(function(){if((Date.now()-t0)/1000>(video.duration||6)){clearInterval(iv);cancelAnimationFrame(raf);raf=0;video.pause&&video.pause();render()}},200);
+});
+$('retiming').addEventListener('click',retiming);
+$('export').addEventListener('click',async function(){
+  if(!video||video.isSeed){toast('Upload a real video first');return}
+  if(exporting)return;exporting=true;
+  var mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(function(m){return MediaRecorder.isTypeSupported(m)})||'';
+  var cs=cv.captureStream(30);
+  try{video.srcObject&&0;var tmp=document.createElement('video');var ms=video.captureStream?video.captureStream():null;if(ms)ms.getAudioTracks().forEach(function(t){cs.addTrack(t)})}catch(e){}
+  var rec=new MediaRecorder(cs,mime?{mimeType:mime,videoBitsPerSecond:5000000}:{});
+  var chunks=[];rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+  rec.onstop=function(){
+    var blob=new Blob(chunks,{type:'video/webm'});
+    var a=document.createElement('a');a.download='atom-captions-'+Date.now()+'.webm';a.href=URL.createObjectURL(blob);a.click();
+    $('meta').textContent='Exported '+((video.duration||0).toFixed(1))+'s · '+(blob.size/1048576).toFixed(1)+' MB WebM.';exporting=false;
+  };
+  video.currentTime=0;
+  rec.start(1000);
+  Promise.resolve(video.play()).then(function(){loop()});
+  var dur=video.duration*1000+400;
+  setTimeout(function(){cancelAnimationFrame(raf);raf=0;video.pause();rec.stop()},dur);
+  $('meta').textContent='Recording the burn-in now — the clip plays once at real speed. Keep this tab in front.';
+});
+document.fonts.ready.then(function(){if(!video)seed();else retiming()});
+</script>
+</body>
+</html>
